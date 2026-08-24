@@ -32,8 +32,11 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
+      - name: Prepare build scripts
+        run: chmod +x scripts/*.sh scripts/*.py
+
       - name: Build production unsigned artifacts
-        run: ./scripts/build-all.sh
+        run: bash ./scripts/build-all.sh
 
       - name: Verify artifacts
         run: |
