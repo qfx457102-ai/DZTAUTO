@@ -1,0 +1,75 @@
+name: DZTAUTO
+options:
+  bundleIdPrefix: com.dztauto
+  deploymentTarget:
+    iOS: "15.0"
+  xcodeVersion: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: 5.9
+    IPHONEOS_DEPLOYMENT_TARGET: 15.0
+    ENABLE_BITCODE: NO
+    DEAD_CODE_STRIPPING: YES
+    GCC_OPTIMIZATION_LEVEL: s
+    SWIFT_OPTIMIZATION_LEVEL: -O
+    DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+    ONLY_ACTIVE_ARCH: NO
+
+targets:
+  DZTAUTO:
+    type: application
+    platform: iOS
+    sources:
+      - path: HostApp
+      - path: MediaCore
+    info:
+      path: HostApp/Info.plist
+      properties:
+        CFBundleDisplayName: DZTAUTO
+        NSPhotoLibraryAddUsageDescription: DZTAUTO imports automation media into the photo library.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.dztauto.app.import
+            CFBundleURLSchemes:
+              - dztauto
+              - wdavideo
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    dependencies:
+      - target: BroadcastUploadExtension
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dztauto.app
+        PRODUCT_NAME: DZTAUTO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        OTHER_LDFLAGS: "$(inherited) -framework Photos -framework CryptoKit"
+
+  BroadcastUploadExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: BroadcastUploadExtension
+      - path: VideoCore
+    info:
+      path: BroadcastUploadExtension/Info.plist
+      properties:
+        CFBundleDisplayName: DZTAUTO Broadcast
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dztauto.app.broadcast
+        PRODUCT_NAME: BroadcastUploadExtension
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        OTHER_LDFLAGS: "$(inherited) -framework ReplayKit -framework VideoToolbox -framework Network"

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.24)
+project(WdaFfmpegD3D11Decoder LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+add_library(WdaFfmpegD3D11Decoder SHARED decoder_bridge.cpp)
+target_include_directories(WdaFfmpegD3D11Decoder PRIVATE ${FFMPEG_INCLUDE_DIR})
+target_link_directories(WdaFfmpegD3D11Decoder PRIVATE ${FFMPEG_LIBRARY_DIR})
+target_link_libraries(WdaFfmpegD3D11Decoder PRIVATE avcodec avutil d3d11 dxgi)

@@ -1,0 +1,57 @@
+name: Build unsigned iOS artifacts
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'HostApp/**'
+      - 'BroadcastUploadExtension/**'
+      - 'VideoCore/**'
+      - 'WDAFastControl/**'
+      - 'project.yml'
+      - 'UPSTREAM.lock'
+      - 'scripts/**'
+      - '.github/workflows/build-unsigned.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select stable Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build production unsigned artifacts
+        run: ./scripts/build-all.sh
+
+      - name: Verify artifacts
+        run: |
+          set -euo pipefail
+          test -s build/export/DZTAUTO-unsigned.ipa
+          test -s build/export/WebDriverAgentRunner-unsigned.ipa
+          grep -R -q 'WDA-VIDEO-PRODUCTION FASTCONTROL V6' vendor/WebDriverAgent/WebDriverAgentLib
+          unzip -l build/export/DZTAUTO-unsigned.ipa | grep -q 'PlugIns/BroadcastUploadExtension.appex'
+          unzip -l build/export/WebDriverAgentRunner-unsigned.ipa | grep -q 'WebDriverAgentRunner-Runner.app'
+          cat build/export/*.sha256
+
+      - name: Upload unsigned IPA artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: wda-video-unsigned-${{ github.run_number }}
+          path: |
+            build/export/*.ipa
+            build/export/*.sha256
+            build-wda-resolved-sha.txt
+          if-no-files-found: error
+          retention-days: 30

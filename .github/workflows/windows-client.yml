@@ -1,0 +1,28 @@
+name: Validate Windows production client
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'WindowsClient/**'
+      - '.github/workflows/windows-client.yml'
+  pull_request:
+    paths:
+      - 'WindowsClient/**'
+      - '.github/workflows/windows-client.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compile Windows production client
+        run: dotnet build .\WindowsClient\WdaProductionClient.csproj -c Release --nologo
